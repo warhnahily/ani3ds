@@ -1,0 +1,114 @@
+name: 3DS WiFi Manager build
+
+on:
+  push:
+    branches: [wifi-manager-y2k]
+    paths:
+      - '3ds-wifi-manager/**'
+      - '.github/workflows/wifi-manager.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 3ds-wifi-manager-${ github.ref }
+  cancel-in-progress: true
+
+jobs:
+  build-3ds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: devkitpro/devkitarm:latest
+    env:
+      DEVKITPRO: /opt/devkitpro
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build prerequisites
+        shell: bash
+        run: |
+          set -euxo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl unzip make python3
+          dkp-pacman -S --needed --noconfirm 3ds-dev
+          /opt/devkitpro/devkitARM/bin/arm-none-eabi-g++ --version
+          dkp-pacman -Q > "$GITHUB_WORKSPACE/toolchain-versions.txt"
+      - name: Install bannertool
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/3ds-wifi-tools"
+          cd "$RUNNER_TEMP/3ds-wifi-tools"
+          curl --fail --location --retry 3 -o bannertool.zip https://github.com/Epicpkmn11/bannertool/releases/download/v1.2.2/bannertool.zip
+          unzip -j bannertool.zip linux-x86_64/bannertool
+          chmod +x bannertool
+      - name: Build 3DSX and CIA inputs
+        shell: bash
+        run: |
+          set -euxo pipefail
+          make -C 3ds-wifi-manager clean all BANNERTOOL="$RUNNER_TEMP/3ds-wifi-tools/bannertool"
+          cp toolchain-versions.txt 3ds-wifi-manager/build/toolchain-versions.txt
+          test -s 3ds-wifi-manager/build/3ds_wifi_manager.elf
+          test -s 3ds-wifi-manager/build/3ds_wifi_manager.3dsx
+          test -s 3ds-wifi-manager/build/3ds_wifi_manager.smdh
+          test -s 3ds-wifi-manager/build/3ds_wifi_manager.bnr
+      - name: Upload build inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: wifi-manager-inputs-${ github.sha }
+          path: |
+            3ds-wifi-manager/build/3ds_wifi_manager.elf
+            3ds-wifi-manager/build/3ds_wifi_manager.3dsx
+            3ds-wifi-manager/build/3ds_wifi_manager.smdh
+            3ds-wifi-manager/build/3ds_wifi_manager.bnr
+            3ds-wifi-manager/build/toolchain-versions.txt
+          if-no-files-found: error
+          retention-days: 2
+
+  package-cia:
+    runs-on: ubuntu-24.04
+    needs: [build-3ds]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: wifi-manager-inputs-${ github.sha }
+          path: build
+      - name: Install makerom
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/3ds-wifi-tools"
+          cd "$RUNNER_TEMP/3ds-wifi-tools"
+          curl --fail --location --retry 3 -o makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip
+          echo '287b809dec064e0ad597e3d272c49ecb7eed41693d5ee6fef9d8a8aa24c2497e  makerom.zip' | sha256sum -c -
+          unzip -j makerom.zip makerom
+          chmod +x makerom
+      - name: Package CIA
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cd build
+          test -s 3ds_wifi_manager.elf
+          test -s 3ds_wifi_manager.smdh
+          test -s 3ds_wifi_manager.bnr
+          "$RUNNER_TEMP/3ds-wifi-tools/makerom" -f cia -elf 3ds_wifi_manager.elf -rsf ../3ds-wifi-manager/rsf/3ds_wifi_manager.rsf -icon 3ds_wifi_manager.smdh -banner 3ds_wifi_manager.bnr -o 3ds_wifi_manager.cia
+          test -s 3ds_wifi_manager.cia
+          sha256sum 3ds_wifi_manager.cia > SHA256SUMS.txt
+      - name: Upload installable files
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3ds-wifi-manager-${ github.sha }
+          path: |
+            build/3ds_wifi_manager.cia
+            build/3ds_wifi_manager.3dsx
+            build/SHA256SUMS.txt
+            build/toolchain-versions.txt
+          if-no-files-found: error
+          retention-days: 14
