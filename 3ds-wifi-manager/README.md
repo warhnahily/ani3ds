@@ -35,3 +35,5 @@ Copy the CIA to the SD card and install it with FBI. This is a prototype and has
 ## License
 
 The project is distributed under GPL-3.0-or-later.
+
+The banner artwork is supplied as a standard RGB PNG for bannertool compatibility.
