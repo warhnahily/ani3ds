@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: 3ds-wifi-manager-${ github.ref }
+  group: 3ds-wifi-manager-${{ github.ref }
   cancel-in-progress: true
 
 jobs:
@@ -58,7 +58,7 @@ jobs:
       - name: Upload build inputs
         uses: actions/upload-artifact@v4
         with:
-          name: wifi-manager-inputs-${ github.sha }
+          name: wifi-manager-inputs-${{ github.sha }
           path: |
             3ds-wifi-manager/build/3ds_wifi_manager.elf
             3ds-wifi-manager/build/3ds_wifi_manager.3dsx
@@ -78,7 +78,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: wifi-manager-inputs-${ github.sha }
+          name: wifi-manager-inputs-${{ github.sha }
           path: build
       - name: Install makerom
         shell: bash
@@ -104,7 +104,7 @@ jobs:
       - name: Upload installable files
         uses: actions/upload-artifact@v4
         with:
-          name: 3ds-wifi-manager-${ github.sha }
+          name: 3ds-wifi-manager-${{ github.sha }
           path: |
             build/3ds_wifi_manager.cia
             build/3ds_wifi_manager.3dsx
