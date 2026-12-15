@@ -1,4 +1,4 @@
-name: 3DS WiFi Manager build
+name: 3DS WiFi Manager build (Y2K)
 
 on:
   push:
