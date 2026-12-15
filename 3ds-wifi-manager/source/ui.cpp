@@ -41,7 +41,7 @@ static bool promptText(const char* hint, char* buffer, size_t size, bool passwor
     swkbdSetButton(&keyboard, SWKBD_BUTTON_RIGHT, "Continue", true);
     if (password) {
         swkbdSetPasswordMode(&keyboard, SWKBD_PASSWORD_HIDE_DELAY);
-        swkbdSetFeatures(&keyboard, SWKBD_ALLOW_NULL_INPUT);
+        swkbdSetValidation(&keyboard, SWKBD_ANYTHING, 0, 0);
     }
     const SwkbdButton result = swkbdInputText(&keyboard, buffer, size);
     return result == SWKBD_BUTTON_RIGHT;
