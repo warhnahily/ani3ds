@@ -1,3 +1,19 @@
+# ani3ds — version française (0.3.3-fr)
+
+Fork francisé de [ani3ds](https://github.com/affemitwaffe091/ani3ds) (affemitwaffe091, licence GPL-3.0) : regarder des animés en streaming directement sur la **New 3DS**, sans PC.
+
+**Ce que ce fork ajoute**
+- **Tout le logiciel en français** : interface graphique, menus, réglages, messages d'erreur et console texte (avec conversion des accents pour la police de la console).
+- **Nouvelle télécommande tactile sur l'écran du bas pendant la lecture** : barre de progression qu'on fait glisser au stylet, lecture/pause, ±10 s, épisode suivant, taille et activation des sous-titres, volume, largeur de l'écran du haut (400 ou 800 px), écran du bas éteint, aller à une minute précise.
+
+**Installer** : récupère `ani3ds.cia` dans l'onglet *Actions* (dernière compilation réussie, artefact) et installe-le avec FBI. Il faut une New 3DS avec un firmware modifié (Luma3DS).
+
+**Compiler** : la compilation se fait toute seule sur GitHub Actions (`.github/workflows/build.yml`) à chaque envoi. En local, voir la documentation d'origine ci-dessous.
+
+Le reste de ce fichier est le README d'origine (en anglais).
+
+---
+
 # ani3ds
 
 ani-cli for the **New 3DS**: search anime, pick an episode and stream it, with subtitles, entirely on the console (no PC or server needed). Video is decoded by the New 3DS hardware decoder (MVD) and scaled to the screen by the GPU, audio is decoded by ffmpeg on the CPU and played through the DSP.
